@@ -59,8 +59,8 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           source "$RUNNER_TEMP/venv/bin/activate"
-          pip install requests beautifulsoup4
+          pip install -r test/integration/requirements.txt
           php -S 127.0.0.1:8080 -t "$RUNNER_TEMP/site" &
           trap 'kill $!' EXIT
           curl --retry-connrefused --retry 5 -fsS http://127.0.0.1:8080/administrator/ >/dev/null
-          python test/csrf.py
+          pytest -v test/integration
