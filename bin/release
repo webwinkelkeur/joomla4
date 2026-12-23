@@ -4,12 +4,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-git push git@github.com:webwinkelkeur/joomla master --tags
+repo=webwinkelkeur/joomla4
+git push "git@github.com:$repo" master --tags
 
 bin/package
 
-scp dist/pkg_webwinkelkeur.zip wwk19@atlas:www/download/modules/
-
 if tag="$(git describe --tags --exact-match --match 'v*')"; then
-    hub release create -a dist/pkg_webwinkelkeur.zip -m "$tag" -o "$tag"
+    gh release create "$tag" dist/pkg_webwinkelkeur.zip --repo "$repo" --verify-tag --title "$tag" --notes ''
 fi
