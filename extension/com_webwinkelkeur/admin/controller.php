@@ -39,8 +39,11 @@ class WebwinkelKeurController extends \Joomla\CMS\MVC\Controller\BaseController 
     }
 
     private function doApply() {
-        $app = JFactory::getApplication();
-        $config = $app->input->post->getArray();
+        if (!$this->checkToken('post', false)) {
+            throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'), 403);
+        }
+
+        $config = array();
         $errors = array();
 
         foreach($this->wwk_fields as $field_name) {
@@ -49,7 +52,7 @@ class WebwinkelKeurController extends \Joomla\CMS\MVC\Controller\BaseController 
                 $value = str_replace('\\', '', $value);
                 $value = trim($value);
                 $config[$field_name] = $value;
-            } elseif(!isset($config[$field_name])) {
+            } else {
                 $config[$field_name] = '';
             }
         }
