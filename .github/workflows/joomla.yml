@@ -1,0 +1,66 @@
+name: Joomla integration
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  csrf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - joomla: '4.4.13'
+            sha256: 38928327a3c493adce41b2be771bb1ded5bdf7d6e4e5194bdd63a0259f3ee042
+          - joomla: '5.4.11'
+            sha256: e513205ed33e853673080830ce95b765243061b9b5d4b1c36b25c30a06c752ae
+    name: CSRF (Joomla ${{ matrix.joomla }})
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # bin/package uses git describe
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, gd, intl, zip, mbstring, xml
+          coverage: none
+      - name: Install Joomla and packaged extension
+        env:
+          VERSION: ${{ matrix.joomla }}
+        run: |
+          bin/package
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o joomla.zip "https://github.com/joomla/joomla-cms/releases/download/$VERSION/Joomla_$VERSION-Stable-Full_Package.zip"
+          echo '${{ matrix.sha256 }}  joomla.zip' | sha256sum -c -
+          unzip -q joomla.zip -d site
+          cd site
+          php installation/joomla.php install -n --site-name=CI \
+            --admin-user=Tester --admin-username=tester --admin-password=Testing-Only-123 \
+            --admin-email=ci@example.com --db-host=127.0.0.1 --db-user=root \
+            --db-pass=testing --db-name=joomla --db-prefix=ci_
+          php cli/joomla.php extension:install --path="$GITHUB_WORKSPACE/dist/pkg_webwinkelkeur.zip"
+      - name: Test authenticated configuration changes
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          pip install requests beautifulsoup4
+          php -S 127.0.0.1:8080 -t "$RUNNER_TEMP/site" &
+          trap 'kill $!' EXIT
+          curl --retry-connrefused --retry 5 -fsS http://127.0.0.1:8080/administrator/ >/dev/null
+          python test/csrf.py
