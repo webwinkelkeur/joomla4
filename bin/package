@@ -8,9 +8,10 @@ root=$PWD
 
 formatted_date="$(date '+%B %Y')"
 
-version="$(git describe --tags --match 'v*')"
+PACKAGE_VERSION="${PACKAGE_VERSION:-$(git describe --tags --match 'v*')}"
+export PACKAGE_VERSION
 
-echo "Packaging version ${version}" >&2
+echo "Packaging version ${PACKAGE_VERSION}" >&2
 
 tmp=`mktemp -d -t virtuemart.XXXXX`
 trap "rm -rf '$tmp'" EXIT
@@ -24,7 +25,7 @@ git archive HEAD . | tar x -C $tmp/work
 
 cd $tmp/work
 find . -type f -name '*.xml' \
-    -exec perl -p -i -e 's~\$VERSION\$~'"$version"'~g' {} + \
+    -exec perl -p -i -e 's~\$VERSION\$~$ENV{PACKAGE_VERSION}~g' {} + \
     -exec perl -p -i -e 's~\$DATE\$~'"$formatted_date"'~g' {} +
 
 cd $tmp/work/extension/com_webwinkelkeur

@@ -1,14 +1,12 @@
 #!/bin/bash
-
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-repo=webwinkelkeur/joomla4
-git push "git@github.com:$repo" master --tags
-
-bin/package
-
-if tag="$(git describe --tags --exact-match --match 'v*')"; then
-    gh release create "$tag" dist/pkg_webwinkelkeur.zip --repo "$repo" --verify-tag --title "$tag" --notes ''
+# Push only the release tag. GitHub Actions builds and publishes the package.
+tag=$(git describe --tags --exact-match --match 'v*')
+if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo 'Expected a release tag like v1.2.3' >&2
+    exit 1
 fi
+git push git@github.com:webwinkelkeur/joomla4 "refs/tags/$tag"
