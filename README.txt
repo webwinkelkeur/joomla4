@@ -5,11 +5,13 @@ Deze module integreert de WebwinkelKeur sidebar in uw Joomla website en/of
 VirtueMart webshop. De module kan eenvoudig worden geïnstalleerd. Gebruik
 daarvoor de onderstaande installatieinstructies.
 
-De module is getest met:
+Deze module is bedoeld voor Joomla 4 en 5. Op Joomla 5 moet de plug-in
+"Behaviour - Backward Compatibility" (behaviour/compat) ingeschakeld zijn.
 
-- Joomla versie 2.5, 3.2, 3.4.8, 3.8.2
-- VirtueMart versie 2 en 3.2.6
-- HikaShop Business: 2.6.1 en 3.2.1
+De module is getest op Joomla 4.4.13 en 5.4.11.
+
+Gebruikt u Joomla 2.5 of 3? Download dan de oudere module:
+https://github.com/webwinkelkeur/joomla/releases/latest
 
 (C) 2016 Albert Peschar <albert@peschar.net>
 
