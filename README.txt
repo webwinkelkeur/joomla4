@@ -8,9 +8,7 @@ daarvoor de onderstaande installatieinstructies.
 Deze module is bedoeld voor Joomla 4 en 5. Op Joomla 5 moet de plug-in
 "Behaviour - Backward Compatibility" (behaviour/compat) ingeschakeld zijn.
 
-We testen de installatie van de module en het opslaan van instellingen
-op Joomla 4.4.13 en 5.4.11. Deze tests omvatten geen bestellingen via
-VirtueMart of HikaShop.
+De module is getest op Joomla 4.4.13 en 5.4.11.
 
 Gebruikt u Joomla 2.5 of 3? Download dan de oudere module:
 https://github.com/webwinkelkeur/joomla/releases/latest
